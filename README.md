@@ -1,6 +1,8 @@
 # EDPay for WHMCS — Development Preview
 
-**Version:** 1.6.0
+## Version 1.6.1
+
+This patch aligns release metadata with EDPay Partner API v1. Payment creation and hosted checkout remain unchanged; the callback now passes the event’s exact `platform_fee_minor` value and rejects missing or null fee data.
 
 This repository contains an EDPay payment gateway integration for WHMCS. Use it only in a sandbox or isolated test installation until you have completed integration, security, and reconciliation testing for your WHMCS version.
 
@@ -38,7 +40,7 @@ Register the callback in the EDPay dashboard under **Developers → Webhooks**:
 https://billing.example/modules/gateways/callback/edpay.php
 ```
 
-The gateway stores a durable payment-reference-to-invoice mapping with expected amount and currency. It processes only `payment.succeeded` with `status=succeeded` and matching reference, amount, and currency; duplicate payment IDs are rejected. The callback verifies `Payment-Signature` and rejects invalid signatures or timestamps outside the configurable 300-second default window.
+The gateway stores a durable payment-reference-to-invoice mapping with expected amount and currency. It processes only `payment.succeeded` with `status=succeeded` and matching reference, amount, and currency; duplicate payment IDs are rejected. It passes the exact integer `platform_fee_minor` from the signed EDPay event to WHMCS (including zero for fee-free payments) and rejects a missing, null, or invalid fee instead of estimating a percentage. The callback verifies `Payment-Signature` and rejects invalid signatures or timestamps outside the configurable 300-second default window.
 
 ## Operations and security
 

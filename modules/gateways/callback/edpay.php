@@ -65,8 +65,9 @@ $paymentId = $data['id'] ?? '';
 $status = $data['status'] ?? '';
 $amountCentavos = $data['amount_minor'] ?? null;
 $amount = is_numeric($amountCentavos) ? ((int) $amountCentavos / 100) : 0;
-$feeCentavos = $data['platform_fee_minor'] ?? 0;
-$fee = $feeCentavos / 100;
+$feeMinor = $data['platform_fee_minor'] ?? null;
+$feeValid = is_int($feeMinor) && $feeMinor >= 0;
+$fee = $feeValid ? $feeMinor / 100 : 0;
 $reference = (string) ($data['reference'] ?? '');
 $schema = \WHMCS\Database\Capsule::schema();
 if (!$schema->hasTable('mod_edpay_order_payments')) {
@@ -85,12 +86,12 @@ $mapping = $reference !== ''
 
 // Only process payment succeeded events
 if ($eventType === 'payment.succeeded') {
-    if (!$mapping || $status !== 'succeeded' || !is_numeric($amountCentavos)
+    if (!$mapping || $status !== 'succeeded' || !is_numeric($amountCentavos) || !$feeValid
         || (int) $amountCentavos !== (int) $mapping->amount_minor
         || strtoupper((string) ($data['currency'] ?? '')) !== strtoupper($mapping->currency)
         || $paymentId === '') {
         http_response_code(409);
-        die(json_encode(['error' => 'Payment reference, status, amount, or currency mismatch']));
+        die(json_encode(['error' => 'Payment reference, status, amount, fee, or currency mismatch']));
     }
 
     if ($mapping->payment_id !== null && !hash_equals((string) $mapping->payment_id, (string) $paymentId)) {
