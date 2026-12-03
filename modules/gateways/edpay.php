@@ -140,8 +140,8 @@ function edpay_link(array $params): string
         [$sessionCode, $session, $sessionError] = $request("{$baseUrl}/v1/payments/" . rawurlencode($paymentId) . "/public-checkout", [], "{$prefix}-public-checkout");
         $token = $session['data']['token'] ?? $session['token'] ?? null;
         if (!$sessionError && $sessionCode >= 200 && $sessionCode < 300 && is_string($token) && $token !== '') {
-            $checkoutUrl = 'https://pay.edutecka.com/pay?' . http_build_query([
-                'token' => $token, 'pk' => $publicKey,
+            $checkoutUrl = 'https://pay.edutecka.com/pay/' . rawurlencode($token) . '?' . http_build_query([
+                'pk' => $publicKey,
             ], '', '&', PHP_QUERY_RFC3986);
         }
     }

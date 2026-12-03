@@ -1,8 +1,11 @@
 # EDPay for WHMCS — Development Preview
 
-## Version 1.6.1
+## Version 1.6.2
 
 This patch aligns release metadata with EDPay Partner API v1. Payment creation and hosted checkout remain unchanged; the callback now passes the event’s exact `platform_fee_minor` value and rejects missing or null fee data.
+
+EDPay Wallet follows the hosted-checkout contract. This integration redirects the buyer to the EDPay-hosted checkout, where the buyer chooses account approval (device approval or email code) or QR when available. The integration does not make custom wallet authorization calls. For a custom server-to-server UI, `POST /v1/payments` returns `data.edpay_wallet.qr` as JSON metadata (`type=edpay-wallet-payment`, `version=1`, `challenge_id`), without an image, URL, link, amount, currency, or secret; generate the QR image locally and confirm payment through status or a verified webhook.
+
 
 This repository contains an EDPay payment gateway integration for WHMCS. Use it only in a sandbox or isolated test installation until you have completed integration, security, and reconciliation testing for your WHMCS version.
 
@@ -30,7 +33,7 @@ Copy `modules/gateways/edpay.php` and `modules/gateways/callback/edpay.php` to t
 3. Open the invoice payment page as the test client and select EDPay.
 4. Complete the hosted checkout and confirm the invoice is updated only after a verified callback.
 
-Keep the private key and webhook secret out of source control and browser code. The gateway creates one parent payment with `POST /v1/payments`, then starts hosted checkout with `POST /v1/payments/{id}/public-checkout`, using stable invoice-based idempotency keys. It builds the hosted URL from the returned opaque token at `https://pay.edutecka.com/pay?token=...&pk=...`.
+Keep the private key and webhook secret out of source control and browser code. The gateway creates one parent payment with `POST /v1/payments`, then starts hosted checkout with `POST /v1/payments/{id}/public-checkout`, using stable invoice-based idempotency keys. It builds the hosted URL from the returned opaque token at `https://pay.edutecka.com/pay/{token}?pk=...`.
 
 ## Webhook setup
 
@@ -62,7 +65,6 @@ The gateway stores a durable payment-reference-to-invoice mapping with expected 
 - [Python](https://github.com/edutecka/edpay-python-sdk)
 - [PHP](https://github.com/edutecka/edpay-php-sdk)
 - [Java](https://github.com/edutecka/edpay-java-sdk)
-- [.NET](https://github.com/edutecka/edpay-dot-net-sdk)
 
 ## Other official plugins and platforms
 
