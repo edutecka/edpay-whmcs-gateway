@@ -4,7 +4,7 @@
 
 This patch aligns release metadata with EDPay Partner API v1. Payment creation and hosted checkout remain unchanged; the callback now passes the event’s exact `platform_fee_minor` value and rejects missing or null fee data.
 
-EDPay Wallet follows the hosted-checkout contract. This integration redirects the buyer to the EDPay-hosted checkout, where the buyer chooses account approval (device approval or email code) or QR when available. The integration does not make custom wallet authorization calls. For a custom server-to-server UI, `POST /v1/payments` returns `data.edpay_wallet.qr` as JSON metadata (`type=edpay-wallet-payment`, `version=1`, `challenge_id`), without an image, URL, link, amount, currency, or secret; generate the QR image locally and confirm payment through status or a verified webhook.
+EDPay Wallet follows the hosted-checkout contract. This integration redirects the buyer to the EDPay-hosted checkout, where EDPay manages wallet account-number confirmation with an eight-digit email code or QR confirmation. After an authenticated payer scans the QR, EDPay requires a six-digit TOTP when configured, otherwise an eight-digit email code. The integration does not make custom wallet authorization calls. For a custom server-to-server UI, `POST /v1/payments` returns `data.edpay_wallet.qr` as JSON metadata (`type=edpay-wallet-payment`, `version=1`, `challenge_id`), without an image, URL, link, amount, currency, or secret; generate the QR image locally and confirm payment through status or a verified webhook.
 
 
 This repository contains an EDPay payment gateway integration for WHMCS. Use it only in a sandbox or isolated test installation until you have completed integration, security, and reconciliation testing for your WHMCS version.
